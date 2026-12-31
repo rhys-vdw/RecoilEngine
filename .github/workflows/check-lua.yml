@@ -7,7 +7,7 @@ on:
       - rts/Rml/SolLua/**/*.cpp
       - rts/Sim/Units/Scripts/**/*.cpp
       - doc/site/mise.toml
-      - doc/site/luals-check.json
+      - doc/site/emmylua-check.json
   push:
     branches:
       - master
@@ -16,11 +16,11 @@ on:
       - rts/Rml/SolLua/**/*.cpp
       - rts/Sim/Units/Scripts/**/*.cpp
       - doc/site/mise.toml
-      - doc/site/luals-check.json
+      - doc/site/emmylua-check.json
 env:
   RECOIL_LUA_LIBRARY_DIR: "rts/Lua/library"
   LUA_DOC_EXTRACTOR_VERSION: "4.2.2"
-  LUA_LANGUAGE_SERVER_VERSION: "3.15.0"
+  EMMYLUA_CHECK_VERSION: "rev:7bf1250a17465ee4cb8f1763a4df8f8752707f58"
 jobs:
   check-library:
     name: Check library
@@ -34,7 +34,7 @@ jobs:
             rts/Rml/SolLua
             rts/Sim/Units/Scripts
             doc/site/mise.toml
-            doc/site/luals-check.json
+            doc/site/emmylua-check.json
 
       - name: Link the docs to this commit
         run: echo "LUA_DOC_EXTRACTOR_SOURCE_REF=https://github.com/$GITHUB_REPOSITORY/blob/${GITHUB_SHA::10}" >> "$GITHUB_ENV"
@@ -44,10 +44,10 @@ jobs:
           working_directory: ./doc/site
           mise_toml: |
             [tools]
-            lua-language-server = "{{env.LUA_LANGUAGE_SERVER_VERSION}}"
+            "cargo:https://github.com/rhys-vdw/emmylua-analyzer-rust" = { version = "{{env.EMMYLUA_CHECK_VERSION}}", crate = "emmylua_check" }
             "github:rhys-vdw/lua-doc-extractor-rs" = "{{env.LUA_DOC_EXTRACTOR_VERSION}}"
 
-      - name: Run lua-language-server --check
+      - name: Run emmylua_check
         working-directory: ./doc/site
         run: mise run lua_check
 
